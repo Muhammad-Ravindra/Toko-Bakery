@@ -24,6 +24,7 @@ Namespace TokoRotiVB
             txtNoNota = New TextBox()
             btnCari = New Button()
             btnTampilkanSemua = New Button()
+            btnCetak = New Button()
             lblInfoNota = New Label()
             dgvNota = New DataGridView()
             CType(dgvNota, ISupportInitialize).BeginInit()
@@ -84,16 +85,30 @@ Namespace TokoRotiVB
             btnTampilkanSemua.TabIndex = 4
             btnTampilkanSemua.Text = "Tampilkan Semua"
             btnTampilkanSemua.UseVisualStyleBackColor = False
-            ' 
+            '
+            ' btnCetak
+            '
+            btnCetak.BackColor = Color.FromArgb(CByte(39), CByte(174), CByte(96))
+            btnCetak.Cursor = Cursors.Hand
+            btnCetak.FlatStyle = FlatStyle.Flat
+            btnCetak.Font = New Font("Segoe UI", 9F, FontStyle.Bold)
+            btnCetak.ForeColor = Color.White
+            btnCetak.Location = New Point(575, 98)
+            btnCetak.Name = "btnCetak"
+            btnCetak.Size = New Size(140, 40)
+            btnCetak.TabIndex = 5
+            btnCetak.Text = "Cetak Nota ▾"
+            btnCetak.UseVisualStyleBackColor = False
+            '
             ' lblInfoNota
-            ' 
+            '
             lblInfoNota.Font = New Font("Segoe UI", 9F)
             lblInfoNota.ForeColor = Color.FromArgb(CByte(104), CByte(115), CByte(127))
-            lblInfoNota.Location = New Point(590, 103)
+            lblInfoNota.Location = New Point(730, 103)
             lblInfoNota.Name = "lblInfoNota"
-            lblInfoNota.Size = New Size(540, 30)
-            lblInfoNota.TabIndex = 5
-            lblInfoNota.Text = "Nota menggabungkan data pesanan, pelanggan, detail pesanan, dan produk."
+            lblInfoNota.Size = New Size(440, 30)
+            lblInfoNota.TabIndex = 6
+            lblInfoNota.Text = "Pilih salah satu baris nota, lalu klik Cetak Nota."
             lblInfoNota.TextAlign = ContentAlignment.MiddleLeft
             ' 
             ' dgvNota
@@ -129,7 +144,7 @@ Namespace TokoRotiVB
             dgvNota.RowHeadersWidth = 51
             dgvNota.SelectionMode = DataGridViewSelectionMode.FullRowSelect
             dgvNota.Size = New Size(1100, 500)
-            dgvNota.TabIndex = 6
+            dgvNota.TabIndex = 7
             ' 
             ' FrmNota
             ' 
@@ -143,6 +158,7 @@ Namespace TokoRotiVB
             Controls.Add(txtNoNota)
             Controls.Add(btnCari)
             Controls.Add(btnTampilkanSemua)
+            Controls.Add(btnCetak)
             Controls.Add(dgvNota)
             Font = New Font("Segoe UI", 9F)
             Name = "FrmNota"
@@ -158,6 +174,7 @@ Namespace TokoRotiVB
         Friend WithEvents txtNoNota As System.Windows.Forms.TextBox
         Friend WithEvents btnCari As System.Windows.Forms.Button
         Friend WithEvents btnTampilkanSemua As System.Windows.Forms.Button
+        Friend WithEvents btnCetak As System.Windows.Forms.Button
         Friend WithEvents lblInfoNota As System.Windows.Forms.Label
         Friend WithEvents dgvNota As System.Windows.Forms.DataGridView
     End Class
