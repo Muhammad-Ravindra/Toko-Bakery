@@ -34,8 +34,8 @@ Namespace TokoRotiVB
 
         Private Sub PerbaruiTombol()
             Dim hasSel As Boolean = _selectedBundleId.HasValue
-            btnUbah.Enabled = hasSel AndAlso AppSession.IsOwner
-            btnHapus.Enabled = hasSel AndAlso AppSession.IsOwner
+            btnUbah.Enabled = hasSel
+            btnHapus.Enabled = hasSel
         End Sub
 
         Private Sub MuatDataAwal()
@@ -185,7 +185,7 @@ Namespace TokoRotiVB
         End Sub
 
         Private Sub UbahBundle()
-            If Not _selectedBundleId.HasValue OrElse Not AppSession.IsOwner Then Return
+            If Not _selectedBundleId.HasValue Then Return
             If Not ValidasiInput() Then Return
             Try
                 Using conn As MySqlConnection = Database.CreateConnection()
@@ -213,7 +213,7 @@ Namespace TokoRotiVB
         End Sub
 
         Private Sub HapusBundle()
-            If Not _selectedBundleId.HasValue OrElse Not AppSession.IsOwner Then Return
+            If Not _selectedBundleId.HasValue Then Return
             If MessageBox.Show("Hapus paket bundle ini?", "Konfirmasi", MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then Return
             Try
                 Using conn As MySqlConnection = Database.CreateConnection()

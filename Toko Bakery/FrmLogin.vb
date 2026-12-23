@@ -10,6 +10,8 @@ Namespace TokoRotiVB
         Public Sub New()
             InitializeComponent()
             AddHandler btnLogin.Click, AddressOf btnLogin_Click
+            ' Login cukup username + password; hak akses diatur di phpMyAdmin.
+            chkLoginOwner.Visible = False
             AddHandler Me.Shown, Sub(sender, e) txtUsername.Focus()
         End Sub
 
@@ -91,7 +93,6 @@ Namespace TokoRotiVB
             ' Username MySQL peka huruf besar/kecil, jadi disamakan ke huruf kecil.
             Dim username As String = txtUsername.Text.Trim().ToLowerInvariant()
             Dim password As String = txtPassword.Text
-            Dim inginOwner As Boolean = chkLoginOwner.Checked
 
             If String.IsNullOrWhiteSpace(username) Then
                 MessageBox.Show("Username wajib diisi.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
@@ -126,15 +127,6 @@ Namespace TokoRotiVB
                 Dim karyawanId As Integer? = Nothing
                 Dim roleDb As String = String.Empty
                 MuatInfoKaryawan(activeConnStr, username, karyawanId, roleDb)
-
-                ' Validasi checkbox "Login as owner".
-                If inginOwner AndAlso Not String.Equals(role, "Owner", StringComparison.OrdinalIgnoreCase) Then
-                    MessageBox.Show("Akun '" & username & "' tidak memiliki hak akses Owner.",
-                                    "Akses Ditolak", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-                    txtPassword.Clear()
-                    txtPassword.Focus()
-                    Return
-                End If
 
                 AppSession.ConnectionString = activeConnStr
                 AppSession.Username = username

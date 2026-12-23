@@ -23,11 +23,6 @@ Namespace TokoRotiVB
             AddHandler numJumlahBayar.TextChanged, Sub(sender, e) TentukanJenisOtomatis()
             AddHandler numJumlahBayar.Leave, AddressOf FormatJumlahBayar_Leave
             AddHandler Me.Load, Sub(sender, e)
-                                    If AppSession.IsOwner Then
-                                        MessageBox.Show("Menu Pembayaran hanya dapat diakses oleh Kasir.", "Akses Ditolak", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-                                        Close()
-                                        Return
-                                    End If
                                     MuatPesanan()
                                 End Sub
         End Sub

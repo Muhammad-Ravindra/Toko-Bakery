@@ -13,7 +13,7 @@ Namespace TokoRotiVB
 
         Public Sub New()
             InitializeComponent()
-            lblWelcome.Text = "Pengguna: " & AppSession.Username & If(AppSession.IsOwner, "  |  Owner", "  |  Kasir / Produksi")
+            lblWelcome.Text = "Pengguna: " & AppSession.Username
             AddHandler btnPelanggan.Click, Sub(sender, e) OpenChild(New FrmPelanggan())
             AddHandler btnProduk.Click, Sub(sender, e) OpenChild(New FrmProduk())
             AddHandler btnPesanan.Click, Sub(sender, e) OpenChild(New FrmPesanan())
@@ -22,28 +22,8 @@ Namespace TokoRotiVB
             AddHandler btnLaporan.Click, Sub(sender, e) OpenChild(New FrmLaporan())
             AddHandler btnRefresh.Click, Sub(sender, e) MuatData()
             AddHandler btnLogout.Click, Sub(sender, e) Close()
-            TerapkanHakAkses()
-        End Sub
-
-        Private Sub TerapkanHakAkses()
-            Dim isOwner As Boolean = AppSession.IsOwner
-            ' Owner: akses penuh Data Master, Nota, dan Laporan Penjualan; transaksi kasir (Pemesanan & Pembayaran) khusus Kasir.
-            ' Kasir: akses Pemesanan, Pembayaran, Nota, dan tambah Data Pelanggan/Produk; Laporan Penjualan khusus Owner.
-            AturTombolMenu(btnPesanan, Not isOwner, "(Khusus Kasir)")
-            AturTombolMenu(btnPembayaran, Not isOwner, "(Khusus Kasir)")
-            AturTombolMenu(btnLaporan, isOwner, "(Khusus Owner)")
-        End Sub
-
-        Private Shared Sub AturTombolMenu(btn As Button, bolehAkses As Boolean, labelKhusus As String)
-            btn.Enabled = bolehAkses
-            If bolehAkses Then
-                btn.BackColor = Color.FromArgb(49, 66, 89)
-                btn.ForeColor = Color.White
-            Else
-                btn.BackColor = Color.FromArgb(37, 50, 68)
-                btn.ForeColor = Color.FromArgb(130, 145, 165)
-                btn.Text = btn.Text & Environment.NewLine & labelKhusus
-            End If
+            ' Semua menu tampil untuk semua user. Hak akses diatur di database
+            ' (phpMyAdmin); perintah yang tidak diizinkan akan ditolak MySQL.
         End Sub
 
         Private Sub FrmDashboard_Load(sender As Object, e As EventArgs) Handles MyBase.Load

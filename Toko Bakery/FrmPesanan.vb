@@ -43,11 +43,6 @@ Namespace TokoRotiVB
             AddHandler numDP.TextChanged, Sub(sender, e) HitungRingkasan()
             AddHandler numDP.Leave, AddressOf FormatDP_Leave
             AddHandler Me.Load, Sub(sender, e)
-                                    If AppSession.IsOwner Then
-                                        MessageBox.Show("Menu Pemesanan hanya dapat diakses oleh Kasir.", "Akses Ditolak", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-                                        Close()
-                                        Return
-                                    End If
                                     MuatPilihan()
                                 End Sub
         End Sub

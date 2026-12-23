@@ -16,7 +16,7 @@ Namespace TokoRotiVB
             InitializeComponent()
             UiHelpers.ConfigureGrid(dgvProduk)
             cmbFilterKategori.SelectedIndex = 0
-            lblInfoRole.Visible = Not AppSession.IsOwner
+            lblInfoRole.Visible = False
 
             AddHandler btnTambah.Click, Sub(sender, e) Tambah()
             AddHandler btnUbah.Click, Sub(sender, e) Ubah()
@@ -49,8 +49,8 @@ Namespace TokoRotiVB
         Private Sub UpdateButtonState()
             Dim isSelected As Boolean = HasSelection
             btnTambah.Enabled = Not isSelected
-            btnUbah.Enabled = isSelected AndAlso AppSession.IsOwner
-            btnHapus.Enabled = isSelected AndAlso AppSession.IsOwner
+            btnUbah.Enabled = isSelected
+            btnHapus.Enabled = isSelected
         End Sub
 
         Private Sub NumberOnly_KeyPress(sender As Object, e As KeyPressEventArgs)
@@ -227,7 +227,6 @@ Namespace TokoRotiVB
         End Sub
 
         Private Sub Ubah()
-            If Not AppSession.IsOwner Then Return
             If Not HasSelection Then
                 MessageBox.Show("Pilih produk yang ingin diubah.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return
@@ -255,7 +254,6 @@ Namespace TokoRotiVB
         End Sub
 
         Private Sub Hapus()
-            If Not AppSession.IsOwner Then Return
             If Not HasSelection Then
                 MessageBox.Show("Pilih produk yang ingin dihapus.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return

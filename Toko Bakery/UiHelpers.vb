@@ -69,8 +69,31 @@ Namespace TokoRotiVB
         End Sub
 
         Public Shared Sub ShowError(ex As Exception, Optional context As String = "Operasi gagal")
+            If IsAksesDitolak(ex) Then
+                MessageBox.Show(context & ":" & Environment.NewLine & Environment.NewLine &
+                                "Akses ditolak. User '" & AppSession.Username & "' tidak memiliki hak untuk melakukan aksi ini." &
+                                Environment.NewLine & "Hak akses user diatur oleh admin di phpMyAdmin.",
+                                "Akses Ditolak", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
             MessageBox.Show(context & ":" & Environment.NewLine & ex.Message, "Sistem Kasir Toko Roti", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Sub
+
+        ' Kode error MySQL saat user tidak punya hak (GRANT) untuk perintah tersebut:
+        ' 1142 = tabel, 1143 = kolom, 1044 = database, 1227 = hak khusus, 1370 = routine.
+        Private Shared Function IsAksesDitolak(ex As Exception) As Boolean
+            Dim e As Exception = ex
+            While e IsNot Nothing
+                Dim mex = TryCast(e, MySql.Data.MySqlClient.MySqlException)
+                If mex IsNot Nothing AndAlso
+                   (mex.Number = 1142 OrElse mex.Number = 1143 OrElse mex.Number = 1044 OrElse
+                    mex.Number = 1227 OrElse mex.Number = 1370) Then
+                    Return True
+                End If
+                e = e.InnerException
+            End While
+            Return False
+        End Function
 
         Public Shared Function IsNumericId(value As String, ByRef id As Integer) As Boolean
             Return Integer.TryParse(value, id) AndAlso id > 0

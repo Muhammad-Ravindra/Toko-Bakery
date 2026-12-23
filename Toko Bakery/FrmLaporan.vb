@@ -38,11 +38,6 @@ Namespace TokoRotiVB
         End Sub
 
         Private Sub FrmLaporan_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-            If Not AppSession.IsOwner Then
-                MessageBox.Show("Menu Laporan Penjualan hanya dapat diakses oleh Owner.", "Akses Ditolak", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-                Close()
-                Return
-            End If
             TampilkanModeTabel()
             MuatDaftarTabel()
         End Sub
