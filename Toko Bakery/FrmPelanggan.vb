@@ -1,26 +1,29 @@
 Imports System
+Imports System.Data
 Imports System.Text.RegularExpressions
 Imports System.Windows.Forms
 Imports MySql.Data.MySqlClient
 
 Namespace TokoRotiVB
     Partial Public Class FrmPelanggan
-
-        ' Pengganti txtIdPelanggan: menyimpan id pelanggan yang sedang dipilih.
-        ' Nothing = belum ada baris yang dipilih.
         Private _selectedId As Integer? = Nothing
+        Private _dataPelanggan As DataTable = Nothing
 
         Private Shared ReadOnly PolaEmail As New Regex("^[^@\s]+@[^@\s]+\.[^@\s]+$")
+        Private Shared ReadOnly PolaNoHp As New Regex("^[0-9+\-\s]+$")
 
         Public Sub New()
             InitializeComponent()
             UiHelpers.ConfigureGrid(dgvPelanggan)
             If cmbTipe.Items.Count > 0 Then cmbTipe.SelectedIndex = 0
+            lblInfoRole.Visible = Not AppSession.IsOwner
+
             AddHandler btnTambah.Click, Sub(sender, e) Tambah()
             AddHandler btnUbah.Click, Sub(sender, e) Ubah()
             AddHandler btnHapus.Click, Sub(sender, e) Hapus()
             AddHandler btnBersihkan.Click, Sub(sender, e) Bersihkan()
             AddHandler dgvPelanggan.CellClick, Sub(sender, e) PilihBaris()
+            AddHandler txtCari.TextChanged, Sub(sender, e) TerapkanFilter()
             AddHandler Me.Load, Sub(sender, e) MuatData()
             AddHandler txtNoHp.KeyPress, AddressOf NoHp_KeyPress
 
@@ -47,32 +50,72 @@ Namespace TokoRotiVB
             e.Handled = True
         End Sub
 
+        Private Sub AturKolomGrid()
+            Dim judul As New Dictionary(Of String, String) From {
+                {"nama", "Nama Pelanggan"},
+                {"tipe", "Tipe"},
+                {"termin_hari", "Termin (Hari)"},
+                {"alamat_pengiriman", "Alamat Pengiriman"},
+                {"email", "Email"},
+                {"no_hp", "No. HP"}
+            }
+            For Each col As DataGridViewColumn In dgvPelanggan.Columns
+                Dim teks As String = Nothing
+                If judul.TryGetValue(col.DataPropertyName, teks) Then col.HeaderText = teks
+                If String.Equals(col.DataPropertyName, "termin_hari", StringComparison.OrdinalIgnoreCase) Then
+                    col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight
+                End If
+            Next
+        End Sub
+
         Private Sub MuatData()
             Try
-                dgvPelanggan.DataSource = Database.Query("SELECT id_pelanggan, nama, tipe, termin_hari, alamat_pengiriman, email, no_hp FROM pelanggan WHERE is_deleted = 0 ORDER BY id_pelanggan DESC")
-                dgvPelanggan.ClearSelection()
+                _dataPelanggan = Database.Query("SELECT id_pelanggan, nama, tipe, termin_hari, alamat_pengiriman, email, no_hp FROM pelanggan WHERE is_deleted = 0 ORDER BY id_pelanggan DESC")
+                TerapkanFilter()
             Catch ex As Exception
                 UiHelpers.ShowError(ex, "Gagal memuat data pelanggan")
             End Try
         End Sub
 
+        Private Sub TerapkanFilter()
+            If _dataPelanggan Is Nothing Then Return
+            Dim dv As New DataView(_dataPelanggan)
+            Dim kata As String = UiHelpers.EscapeRowFilterLike(txtCari.Text.Trim())
+            If kata.Length > 0 Then
+                dv.RowFilter = String.Format(
+                    "Convert(nama, 'System.String') LIKE '%{0}%' OR " &
+                    "Convert(no_hp, 'System.String') LIKE '%{0}%' OR " &
+                    "Convert(email, 'System.String') LIKE '%{0}%' OR " &
+                    "Convert(alamat_pengiriman, 'System.String') LIKE '%{0}%'", kata)
+            End If
+            dgvPelanggan.DataSource = dv
+            AturKolomGrid()
+            dgvPelanggan.ClearSelection()
+        End Sub
+
         ' Mengembalikan False (dan menampilkan pesan) jika isian tidak valid.
         Private Function ValidasiInput() As Boolean
             If String.IsNullOrWhiteSpace(txtNama.Text) Then
-                MessageBox.Show("Nama pelanggan wajib diisi.")
+                MessageBox.Show("Nama pelanggan wajib diisi.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                txtNama.Focus()
                 Return False
             End If
             Dim email As String = txtEmail.Text.Trim()
             If email.Length > 0 AndAlso Not PolaEmail.IsMatch(email) Then
-                MessageBox.Show("Format email tidak valid. Contoh: nama@gmail.com")
+                MessageBox.Show("Format email tidak valid. Contoh: nama@gmail.com", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 txtEmail.Focus()
                 Return False
             End If
             Dim hp As String = txtNoHp.Text.Trim()
             If hp.Length > 0 Then
+                If Not PolaNoHp.IsMatch(hp) Then
+                    MessageBox.Show("No. HP hanya boleh berisi angka, spasi, tanda '+' atau '-'.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    txtNoHp.Focus()
+                    Return False
+                End If
                 Dim jumlahAngka As Integer = Regex.Replace(hp, "\D", "").Length
                 If jumlahAngka < 8 OrElse jumlahAngka > 15 Then
-                    MessageBox.Show("No. HP harus berisi 8 sampai 15 angka.")
+                    MessageBox.Show("No. HP harus berisi 8 sampai 15 angka.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                     txtNoHp.Focus()
                     Return False
                 End If
@@ -113,7 +156,7 @@ Namespace TokoRotiVB
         Private Sub Ubah()
             If Not AppSession.IsOwner Then Return
             If Not HasSelection Then
-                MessageBox.Show("Pilih pelanggan yang ingin diubah.")
+                MessageBox.Show("Pilih pelanggan yang ingin diubah.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return
             End If
             If Not ValidasiInput() Then Return
@@ -124,6 +167,7 @@ Namespace TokoRotiVB
                                  parameter.ToArray())
                 MuatData()
                 Bersihkan()
+                MessageBox.Show("Data pelanggan berhasil diperbarui.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Catch ex As Exception
                 UiHelpers.ShowError(ex, "Gagal mengubah pelanggan")
             End Try
@@ -132,14 +176,15 @@ Namespace TokoRotiVB
         Private Sub Hapus()
             If Not AppSession.IsOwner Then Return
             If Not HasSelection Then
-                MessageBox.Show("Pilih pelanggan yang ingin dihapus.")
+                MessageBox.Show("Pilih pelanggan yang ingin dihapus.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return
             End If
-            If MessageBox.Show("Hapus pelanggan terpilih? Penghapusan dapat ditolak jika masih memiliki pesanan.", "Konfirmasi", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) <> DialogResult.Yes Then Return
+            If MessageBox.Show("Nonaktifkan pelanggan terpilih dari daftar aktif? Riwayat pesanan lama tetap tersimpan.", "Konfirmasi", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) <> DialogResult.Yes Then Return
             Try
                 Database.Execute("UPDATE pelanggan SET is_deleted = 1 WHERE id_pelanggan=@id", New MySqlParameter("@id", _selectedId.Value))
                 MuatData()
                 Bersihkan()
+                MessageBox.Show("Data pelanggan berhasil dinonaktifkan.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Catch ex As Exception
                 UiHelpers.ShowError(ex, "Gagal menghapus pelanggan")
             End Try
@@ -183,16 +228,6 @@ Namespace TokoRotiVB
             txtNama.Focus()
 
             UpdateButtonState()
-        End Sub
-
-        Private Sub FrmPelanggan_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        End Sub
-
-        Private Sub Label1_Click(sender As Object, e As EventArgs)
-        End Sub
-
-        Private Sub Label3_Click(sender As Object, e As EventArgs)
-
         End Sub
     End Class
 End Namespace

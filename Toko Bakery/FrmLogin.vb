@@ -1,42 +1,146 @@
 Imports System
+Imports System.Configuration
 Imports System.Windows.Forms
 Imports MySql.Data.MySqlClient
 
 Namespace TokoRotiVB
-    Public Partial Class FrmLogin
+    Partial Public Class FrmLogin
+        Private Const DefaultConnStr As String = "Server=localhost;Database=toko_roti_roti;Uid=root;Pwd=;CharacterSet=utf8mb4;"
+
         Public Sub New()
             InitializeComponent()
             AddHandler btnLogin.Click, AddressOf btnLogin_Click
+            AddHandler Me.Shown, Sub(sender, e) txtUsername.Focus()
         End Sub
 
         Private Sub btnLogin_Click(sender As Object, e As EventArgs)
             Login()
         End Sub
 
-        Private Sub Login()
-            Dim username As String = txtUsername.Text.Trim()
-            Dim password As String = txtPassword.Text
-            If String.IsNullOrWhiteSpace(username) OrElse String.IsNullOrWhiteSpace(password) Then
-                MessageBox.Show("Username dan password wajib diisi.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-                Return
-            End If
-            Try
-                Dim builder As New MySqlConnectionStringBuilder With {
-                .Server = "localhost",
-                .Database = "toko_roti_roti",
-                .UserID = "root",
-                .Password = "",
+        Private Shared Function BuildConnectionString(userId As String, password As String) As String
+            Dim baseSetting = ConfigurationManager.ConnectionStrings("TokoRotiDB")
+            Dim baseConnStr As String = If(baseSetting IsNot Nothing AndAlso Not String.IsNullOrWhiteSpace(baseSetting.ConnectionString),
+                                           baseSetting.ConnectionString, DefaultConnStr)
+            Dim builder As New MySqlConnectionStringBuilder(baseConnStr) With {
+                .UserID = userId,
+                .Password = password,
                 .ConnectionTimeout = 6,
                 .CharacterSet = "utf8mb4"
-}
-                Using connection As New MySqlConnection(builder.ConnectionString)
+            }
+            Return builder.ConnectionString
+        End Function
+
+        Private Shared Function TryTestConnection(connStr As String, ByRef authFailed As Boolean) As Boolean
+            authFailed = False
+            Try
+                Using connection As New MySqlConnection(connStr)
                     connection.Open()
                     Using command As New MySqlCommand("SELECT 1", connection)
                         command.ExecuteScalar()
                     End Using
                 End Using
-                AppSession.ConnectionString = builder.ConnectionString
+                Return True
+            Catch ex As MySqlException When ex.Number = 1045 OrElse ex.Number = 1044
+                authFailed = True
+                Return False
+            End Try
+        End Function
+
+        ' Hanya dua user MySQL ini yang boleh masuk ke aplikasi.
+        ' Hak aksesnya diatur di database (lihat database\hak_akses_user.sql).
+        Private Shared Function TentukanRole(username As String) As String
+            Select Case username
+                Case "owner" : Return "Owner"
+                Case "kasir" : Return "Kasir"
+                Case Else : Return String.Empty
+            End Select
+        End Function
+
+        Private Shared Sub MuatInfoKaryawan(connStr As String, username As String, ByRef karyawanId As Integer?, ByRef roleDb As String)
+            karyawanId = Nothing
+            roleDb = String.Empty
+            Try
+                Using connection As New MySqlConnection(connStr)
+                    connection.Open()
+                    Using cmd As New MySqlCommand("SELECT id_karyawan, role FROM karyawan WHERE LOWER(nama) = LOWER(@nama) LIMIT 1", connection)
+                        cmd.Parameters.AddWithValue("@nama", username)
+                        Using reader = cmd.ExecuteReader()
+                            If reader.Read() Then
+                                karyawanId = reader.GetInt32(reader.GetOrdinal("id_karyawan"))
+                                roleDb = reader.GetString(reader.GetOrdinal("role"))
+                            End If
+                        End Using
+                    End Using
+                End Using
+            Catch
+                ' Abaikan jika tabel karyawan belum memiliki data yang cocok.
+            End Try
+        End Sub
+
+        Private Sub TampilkanLoginGagal()
+            MessageBox.Show("Username atau password salah." & Environment.NewLine & Environment.NewLine &
+                            "Akun yang tersedia:" & Environment.NewLine &
+                            "- Owner: owner" & Environment.NewLine &
+                            "- Kasir: kasir",
+                            "Login Gagal", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            txtPassword.Clear()
+            txtPassword.Focus()
+        End Sub
+
+        Private Sub Login()
+            ' Username MySQL peka huruf besar/kecil, jadi disamakan ke huruf kecil.
+            Dim username As String = txtUsername.Text.Trim().ToLowerInvariant()
+            Dim password As String = txtPassword.Text
+            Dim inginOwner As Boolean = chkLoginOwner.Checked
+
+            If String.IsNullOrWhiteSpace(username) Then
+                MessageBox.Show("Username wajib diisi.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                txtUsername.Focus()
+                Return
+            End If
+
+            If String.IsNullOrEmpty(password) Then
+                MessageBox.Show("Password wajib diisi.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                txtPassword.Focus()
+                Return
+            End If
+
+            ' Hanya user owner dan kasir yang boleh masuk (bukan root / user MySQL lain).
+            Dim role As String = TentukanRole(username)
+            If String.IsNullOrEmpty(role) Then
+                TampilkanLoginGagal()
+                Return
+            End If
+
+            Try
+                ' Login langsung sebagai user MySQL. Tidak ada fallback ke root,
+                ' sehingga hak akses database (GRANT) selalu berlaku.
+                Dim activeConnStr As String = BuildConnectionString(username, password)
+                Dim authFailed As Boolean = False
+                If Not TryTestConnection(activeConnStr, authFailed) Then
+                    TampilkanLoginGagal()
+                    Return
+                End If
+
+                ' Cocokkan data opsional di tabel karyawan (jika sudah diisi).
+                Dim karyawanId As Integer? = Nothing
+                Dim roleDb As String = String.Empty
+                MuatInfoKaryawan(activeConnStr, username, karyawanId, roleDb)
+
+                ' Validasi checkbox "Login as owner".
+                If inginOwner AndAlso Not String.Equals(role, "Owner", StringComparison.OrdinalIgnoreCase) Then
+                    MessageBox.Show("Akun '" & username & "' tidak memiliki hak akses Owner.",
+                                    "Akses Ditolak", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    txtPassword.Clear()
+                    txtPassword.Focus()
+                    Return
+                End If
+
+                AppSession.ConnectionString = activeConnStr
                 AppSession.Username = username
+                AppSession.KaryawanId = karyawanId
+                AppSession.Role = role
+
                 txtPassword.Clear()
                 Dim dashboard As New FrmDashboard()
                 AddHandler dashboard.FormClosed, Sub(sender2, e2)
@@ -50,26 +154,12 @@ Namespace TokoRotiVB
                 Hide()
                 dashboard.Show()
             Catch ex As MySqlException
-                MessageBox.Show("Tidak dapat login ke MySQL. Periksa server, nama database, username, password, dan hak akses." & Environment.NewLine & Environment.NewLine & ex.Message, "Login gagal", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                MessageBox.Show("Tidak dapat terhubung ke MySQL. Periksa server, nama database, dan hak akses." &
+                                Environment.NewLine & Environment.NewLine & ex.Message,
+                                "Login Gagal", MessageBoxButtons.OK, MessageBoxIcon.Error)
             Catch ex As Exception
                 UiHelpers.ShowError(ex, "Login gagal")
             End Try
-        End Sub
-
-        Private Sub btnKeluar_Click(sender As Object, e As EventArgs)
-            Application.Exit()
-        End Sub
-
-        Private Sub FrmLogin_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-
-        End Sub
-
-        Private Sub lblInfoLogin_Click(sender As Object, e As EventArgs)
-
-        End Sub
-
-        Private Sub btnLogin_Click_1(sender As Object, e As EventArgs) Handles btnLogin.Click
-
         End Sub
     End Class
 End Namespace

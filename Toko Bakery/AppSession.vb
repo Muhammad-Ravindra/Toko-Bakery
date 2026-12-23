@@ -7,15 +7,20 @@ Namespace TokoRotiVB
 
         Public Shared Property ConnectionString As String = String.Empty
         Public Shared Property Username As String = String.Empty
+        Public Shared Property KaryawanId As Integer? = Nothing
+        Public Shared Property Role As String = "Kasir"
+
         Public Shared ReadOnly Property IsOwner As Boolean
             Get
-                Return String.Equals(Username, "owner_toko_roti", StringComparison.OrdinalIgnoreCase)
+                Return String.Equals(Role, "Owner", StringComparison.OrdinalIgnoreCase)
             End Get
         End Property
 
         Public Shared Sub Clear()
             ConnectionString = String.Empty
             Username = String.Empty
+            KaryawanId = Nothing
+            Role = "Kasir"
         End Sub
     End Class
 End Namespace

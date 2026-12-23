@@ -1,0 +1,16 @@
+﻿No. Nota;Tgl. Pesan;Tgl. Kirim;Pelanggan;Daftar Produk;Total Qty;Total Pesanan (Rp);Sudah Dibayar (Rp);Sisa Tagihan (Rp);Status Bayar;Status Pesanan
+13;2026-12-13;2026-12-15;Nadia Putri;Lemper bakar (10x), Onde onde (10x), Talam manis (pandan) (10x);30;135000;0;135000;BELUM;BARU
+7;2026-12-13;2026-12-15;Nadia Putri;Lemper bakar (10x), Onde onde (10x), Talam manis (pandan) (10x);30;135000;0;135000;BELUM;BARU
+14;2026-12-14;2026-12-16;Abid;Dadar gulung (1x), Putu ayu (1x), Risoles roghut (1x);3;13000;13000;0;LUNAS;BARU
+15;2026-12-14;2026-12-15;Ahmad;Sosis solo (1x), Klapert tart (1x), Pukis (1x), Bika ambon (1x);4;19000;19000;0;LUNAS;BARU
+1;2026-12-13;;Abid;Donat (10x);10;20000;20000;0;LUNAS;SELESAI
+10;2026-12-11;2026-12-11;Ibu Sari Dewi;Dadar gulung (15x), Sosis solo (15x);30;135000;135000;0;LUNAS;SELESAI
+4;2026-12-11;2026-12-11;Ibu Sari Dewi;Dadar gulung (15x), Sosis solo (15x);30;135000;135000;0;LUNAS;SELESAI
+11;2026-12-12;2026-12-14;Koperasi UPN Jaya;Klapert tart (25x), Bongko daging (20x), Putu ayu (20x);65;325000;150000;175000;DP;DIPROSES
+5;2026-12-12;2026-12-14;Koperasi UPN Jaya;Klapert tart (25x), Bongko daging (20x), Putu ayu (20x);65;325000;150000;175000;DP;DIPROSES
+9;2026-12-10;2026-12-11;CV Berkah Catering;Lemper ayam (30x), Brownies kukus (20x), Pukis (20x);70;330000;150000;180000;DP;SELESAI
+3;2026-12-10;2026-12-11;CV Berkah Catering;Lemper ayam (30x), Brownies kukus (20x), Pukis (20x);70;330000;150000;180000;DP;SELESAI
+12;2026-12-13;2026-12-13;Dian Pratama;Risoles roghut (15x), Dadar gulung mawar (20x);35;155000;155000;0;LUNAS;DIPROSES
+6;2026-12-13;2026-12-13;Dian Pratama;Risoles roghut (15x), Dadar gulung mawar (20x);35;155000;155000;0;LUNAS;DIPROSES
+8;2026-12-09;2026-12-10;Rina Kusuma;Risoles mayo (20x), Klepon (15x), Lumpur surga (6x);41;190000;190000;0;LUNAS;SELESAI
+2;2026-12-09;2026-12-10;Rina Kusuma;Risoles mayo (20x), Klepon (15x), Lumpur surga (6x);41;190000;190000;0;LUNAS;SELESAI

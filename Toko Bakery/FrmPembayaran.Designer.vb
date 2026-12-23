@@ -22,6 +22,7 @@ Namespace TokoRotiVB
             lblJudulPembayaran = New Label()
             lblSeksiPesanan = New Label()
             lblPesanan = New Label()
+            chkTampilkanLunas = New CheckBox()
             cmbPesanan = New ComboBox()
             lblPelanggan = New Label()
             txtPelanggan = New TextBox()
@@ -35,7 +36,7 @@ Namespace TokoRotiVB
             lblTanggalBayar = New Label()
             dtpTanggalBayar = New DateTimePicker()
             lblJumlahBayar = New Label()
-            numJumlahBayar = New NumericUpDown()
+            numJumlahBayar = New TextBox()
             lblMetode = New Label()
             cmbMetode = New ComboBox()
             lblJenisBayar = New Label()
@@ -44,7 +45,6 @@ Namespace TokoRotiVB
             btnBersihkan = New Button()
             lblRiwayat = New Label()
             dgvRiwayatBayar = New DataGridView()
-            CType(numJumlahBayar, ISupportInitialize).BeginInit()
             CType(dgvRiwayatBayar, ISupportInitialize).BeginInit()
             SuspendLayout()
             '
@@ -76,10 +76,21 @@ Namespace TokoRotiVB
             lblPesanan.ForeColor = Color.FromArgb(CByte(45), CByte(55), CByte(65))
             lblPesanan.Location = New Point(30, 105)
             lblPesanan.Name = "lblPesanan"
-            lblPesanan.Size = New Size(420, 22)
+            lblPesanan.Size = New Size(210, 22)
             lblPesanan.TabIndex = 2
             lblPesanan.Text = "Pilih Pesanan"
             lblPesanan.TextAlign = ContentAlignment.MiddleLeft
+            '
+            ' chkTampilkanLunas
+            '
+            chkTampilkanLunas.Font = New Font("Segoe UI", 8.5F)
+            chkTampilkanLunas.ForeColor = Color.FromArgb(CByte(45), CByte(55), CByte(65))
+            chkTampilkanLunas.Location = New Point(250, 104)
+            chkTampilkanLunas.Name = "chkTampilkanLunas"
+            chkTampilkanLunas.Size = New Size(200, 22)
+            chkTampilkanLunas.TabIndex = 25
+            chkTampilkanLunas.Text = "Tampilkan pesanan lunas"
+            chkTampilkanLunas.UseVisualStyleBackColor = True
             '
             ' cmbPesanan
             '
@@ -216,15 +227,13 @@ Namespace TokoRotiVB
             '
             ' numJumlahBayar
             '
-            numJumlahBayar.Increment = New Decimal(New Integer() {1000, 0, 0, 0})
-            numJumlahBayar.InterceptArrowKeys = False
             numJumlahBayar.Location = New Point(250, 434)
-            numJumlahBayar.Maximum = New Decimal(New Integer() {-727379969, 232, 0, 131072})
+            numJumlahBayar.MaxLength = 13
             numJumlahBayar.Name = "numJumlahBayar"
             numJumlahBayar.Size = New Size(200, 27)
             numJumlahBayar.TabIndex = 16
+            numJumlahBayar.Text = "0"
             numJumlahBayar.TextAlign = HorizontalAlignment.Right
-            numJumlahBayar.ThousandsSeparator = True
             '
             ' lblMetode
             '
@@ -239,7 +248,8 @@ Namespace TokoRotiVB
             '
             ' cmbMetode
             '
-            cmbMetode.Items.AddRange(New Object() {"transfer", "cash"})
+            cmbMetode.DropDownStyle = ComboBoxStyle.DropDownList
+            cmbMetode.Items.AddRange(New Object() {"transfer", "cash", "QRIS"})
             cmbMetode.Location = New Point(30, 499)
             cmbMetode.Name = "cmbMetode"
             cmbMetode.Size = New Size(200, 28)
@@ -350,6 +360,7 @@ Namespace TokoRotiVB
             Controls.Add(lblJudulPembayaran)
             Controls.Add(lblSeksiPesanan)
             Controls.Add(lblPesanan)
+            Controls.Add(chkTampilkanLunas)
             Controls.Add(cmbPesanan)
             Controls.Add(lblPelanggan)
             Controls.Add(txtPelanggan)
@@ -373,10 +384,10 @@ Namespace TokoRotiVB
             Controls.Add(lblRiwayat)
             Controls.Add(dgvRiwayatBayar)
             Font = New Font("Segoe UI", 9F)
+            MinimumSize = New Size(960, 680)
             Name = "FrmPembayaran"
             StartPosition = FormStartPosition.CenterScreen
             Text = "Pembayaran - Sistem Kasir Toko Roti"
-            CType(numJumlahBayar, ISupportInitialize).EndInit()
             CType(dgvRiwayatBayar, ISupportInitialize).EndInit()
             ResumeLayout(False)
             PerformLayout()
@@ -385,6 +396,7 @@ Namespace TokoRotiVB
         Friend WithEvents lblJudulPembayaran As System.Windows.Forms.Label
         Friend WithEvents lblSeksiPesanan As System.Windows.Forms.Label
         Friend WithEvents lblPesanan As System.Windows.Forms.Label
+        Friend WithEvents chkTampilkanLunas As System.Windows.Forms.CheckBox
         Friend WithEvents cmbPesanan As System.Windows.Forms.ComboBox
         Friend WithEvents lblPelanggan As System.Windows.Forms.Label
         Friend WithEvents txtPelanggan As System.Windows.Forms.TextBox
@@ -398,7 +410,7 @@ Namespace TokoRotiVB
         Friend WithEvents lblTanggalBayar As System.Windows.Forms.Label
         Friend WithEvents dtpTanggalBayar As System.Windows.Forms.DateTimePicker
         Friend WithEvents lblJumlahBayar As System.Windows.Forms.Label
-        Friend WithEvents numJumlahBayar As System.Windows.Forms.NumericUpDown
+        Friend WithEvents numJumlahBayar As System.Windows.Forms.TextBox
         Friend WithEvents lblMetode As System.Windows.Forms.Label
         Friend WithEvents cmbMetode As System.Windows.Forms.ComboBox
         Friend WithEvents lblJenisBayar As System.Windows.Forms.Label

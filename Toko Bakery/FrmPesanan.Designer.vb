@@ -35,8 +35,11 @@ Namespace TokoRotiVB
             cmbStatusPesanan = New ComboBox()
             lblStatusBayar = New Label()
             cmbStatusBayar = New ComboBox()
+            lblAlamatKirim = New Label()
+            txtAlamatKirim = New TextBox()
             grpPilihProduk = New GroupBox()
             lblProduk = New Label()
+            chkModeBundle = New CheckBox()
             cmbProduk = New ComboBox()
             lblQty = New Label()
             numQty = New NumericUpDown()
@@ -44,23 +47,28 @@ Namespace TokoRotiVB
             txtHarga = New TextBox()
             lblSubtotal = New Label()
             txtSubtotal = New TextBox()
+            lblCatatanItem = New Label()
+            txtCatatanItem = New TextBox()
             btnTambahItem = New Button()
+            btnHapusItem = New Button()
             dgvDetailPesanan = New DataGridView()
             dgvDetailPesanan_id_produkColumn = New DataGridViewTextBoxColumn()
             dgvDetailPesanan_nama_produkColumn = New DataGridViewTextBoxColumn()
             dgvDetailPesanan_qtyColumn = New DataGridViewTextBoxColumn()
             dgvDetailPesanan_harga_satuanColumn = New DataGridViewTextBoxColumn()
             dgvDetailPesanan_subtotalColumn = New DataGridViewTextBoxColumn()
+            dgvDetailPesanan_catatanColumn = New DataGridViewTextBoxColumn()
             grpPembayaran = New GroupBox()
             lblTotal = New Label()
             txtTotal = New TextBox()
             lblDP = New Label()
-            numDP = New NumericUpDown()
+            numDP = New TextBox()
+            lblMetodeDP = New Label()
+            cmbMetodeDP = New ComboBox()
             lblSisa = New Label()
             txtSisa = New TextBox()
             lblCatatan = New Label()
             txtCatatan = New TextBox()
-            btnHapusItem = New Button()
             btnBersihkan = New Button()
             btnSimpan = New Button()
             grpInfoPesanan.SuspendLayout()
@@ -68,7 +76,6 @@ Namespace TokoRotiVB
             CType(numQty, ISupportInitialize).BeginInit()
             CType(dgvDetailPesanan, ISupportInitialize).BeginInit()
             grpPembayaran.SuspendLayout()
-            CType(numDP, ISupportInitialize).BeginInit()
             SuspendLayout()
             ' 
             ' lblJudulPesanan
@@ -99,6 +106,8 @@ Namespace TokoRotiVB
             grpInfoPesanan.Controls.Add(cmbStatusPesanan)
             grpInfoPesanan.Controls.Add(lblStatusBayar)
             grpInfoPesanan.Controls.Add(cmbStatusBayar)
+            grpInfoPesanan.Controls.Add(lblAlamatKirim)
+            grpInfoPesanan.Controls.Add(txtAlamatKirim)
             grpInfoPesanan.Font = New Font("Segoe UI", 10.0F, FontStyle.Bold)
             grpInfoPesanan.ForeColor = Color.FromArgb(CByte(43), CByte(94), CByte(142))
             grpInfoPesanan.Location = New Point(20, 60)
@@ -114,7 +123,7 @@ Namespace TokoRotiVB
             lblPelanggan.ForeColor = Color.FromArgb(CByte(45), CByte(55), CByte(65))
             lblPelanggan.Location = New Point(15, 25)
             lblPelanggan.Name = "lblPelanggan"
-            lblPelanggan.Size = New Size(200, 22)
+            lblPelanggan.Size = New Size(190, 22)
             lblPelanggan.TabIndex = 0
             lblPelanggan.Text = "Pelanggan"
             ' 
@@ -125,16 +134,16 @@ Namespace TokoRotiVB
             cmbPelanggan.Font = New Font("Segoe UI", 9.0F)
             cmbPelanggan.Location = New Point(15, 50)
             cmbPelanggan.Name = "cmbPelanggan"
-            cmbPelanggan.Size = New Size(200, 28)
+            cmbPelanggan.Size = New Size(190, 28)
             cmbPelanggan.TabIndex = 1
             ' 
             ' lblTanggalPesan
             ' 
             lblTanggalPesan.Font = New Font("Segoe UI", 9.0F)
             lblTanggalPesan.ForeColor = Color.FromArgb(CByte(45), CByte(55), CByte(65))
-            lblTanggalPesan.Location = New Point(230, 25)
+            lblTanggalPesan.Location = New Point(215, 25)
             lblTanggalPesan.Name = "lblTanggalPesan"
-            lblTanggalPesan.Size = New Size(120, 22)
+            lblTanggalPesan.Size = New Size(115, 22)
             lblTanggalPesan.TabIndex = 2
             lblTanggalPesan.Text = "Tanggal Pesan"
             ' 
@@ -142,78 +151,83 @@ Namespace TokoRotiVB
             ' 
             dtpTanggalPesan.Font = New Font("Segoe UI", 9.0F)
             dtpTanggalPesan.Format = DateTimePickerFormat.Short
-            dtpTanggalPesan.Location = New Point(230, 50)
+            dtpTanggalPesan.Location = New Point(215, 50)
             dtpTanggalPesan.Name = "dtpTanggalPesan"
-            dtpTanggalPesan.Size = New Size(120, 27)
+            dtpTanggalPesan.Size = New Size(115, 27)
             dtpTanggalPesan.TabIndex = 3
             ' 
             ' lblTanggalKirim
             ' 
             lblTanggalKirim.Font = New Font("Segoe UI", 9.0F)
             lblTanggalKirim.ForeColor = Color.FromArgb(CByte(45), CByte(55), CByte(65))
-            lblTanggalKirim.Location = New Point(365, 25)
+            lblTanggalKirim.Location = New Point(340, 25)
             lblTanggalKirim.Name = "lblTanggalKirim"
-            lblTanggalKirim.Size = New Size(120, 22)
+            lblTanggalKirim.Size = New Size(135, 22)
             lblTanggalKirim.TabIndex = 4
             lblTanggalKirim.Text = "Tanggal Kirim"
             ' 
             ' dtpTanggalKirim
             ' 
+            dtpTanggalKirim.Checked = False
             dtpTanggalKirim.Font = New Font("Segoe UI", 9.0F)
             dtpTanggalKirim.Format = DateTimePickerFormat.Short
-            dtpTanggalKirim.Location = New Point(365, 50)
+            dtpTanggalKirim.Location = New Point(340, 50)
             dtpTanggalKirim.Name = "dtpTanggalKirim"
-            dtpTanggalKirim.Size = New Size(120, 27)
+            dtpTanggalKirim.ShowCheckBox = True
+            dtpTanggalKirim.Size = New Size(135, 27)
             dtpTanggalKirim.TabIndex = 5
             ' 
             ' lblJamKirim
             ' 
             lblJamKirim.Font = New Font("Segoe UI", 9.0F)
             lblJamKirim.ForeColor = Color.FromArgb(CByte(45), CByte(55), CByte(65))
-            lblJamKirim.Location = New Point(500, 25)
+            lblJamKirim.Location = New Point(485, 25)
             lblJamKirim.Name = "lblJamKirim"
-            lblJamKirim.Size = New Size(80, 22)
+            lblJamKirim.Size = New Size(95, 22)
             lblJamKirim.TabIndex = 6
             lblJamKirim.Text = "Jam Kirim"
             ' 
             ' dtpJamKirim
             ' 
+            dtpJamKirim.Checked = False
             dtpJamKirim.CustomFormat = "HH:mm"
             dtpJamKirim.Font = New Font("Segoe UI", 9.0F)
             dtpJamKirim.Format = DateTimePickerFormat.Custom
             dtpJamKirim.ImeMode = ImeMode.Off
-            dtpJamKirim.Location = New Point(500, 50)
+            dtpJamKirim.Location = New Point(485, 50)
             dtpJamKirim.Name = "dtpJamKirim"
+            dtpJamKirim.ShowCheckBox = True
             dtpJamKirim.ShowUpDown = True
-            dtpJamKirim.Size = New Size(80, 27)
+            dtpJamKirim.Size = New Size(95, 27)
             dtpJamKirim.TabIndex = 7
             ' 
             ' lblSumber
             ' 
             lblSumber.Font = New Font("Segoe UI", 9.0F)
             lblSumber.ForeColor = Color.FromArgb(CByte(45), CByte(55), CByte(65))
-            lblSumber.Location = New Point(600, 25)
+            lblSumber.Location = New Point(590, 25)
             lblSumber.Name = "lblSumber"
-            lblSumber.Size = New Size(120, 22)
+            lblSumber.Size = New Size(105, 22)
             lblSumber.TabIndex = 8
-            lblSumber.Text = "Sumber Pesanan"
+            lblSumber.Text = "Sumber"
             ' 
             ' cmbSumber
             ' 
+            cmbSumber.DropDownStyle = ComboBoxStyle.DropDownList
             cmbSumber.Font = New Font("Segoe UI", 9.0F)
             cmbSumber.Items.AddRange(New Object() {"WA", "Telepon", "Langsung", "Lainnya"})
-            cmbSumber.Location = New Point(600, 50)
+            cmbSumber.Location = New Point(590, 50)
             cmbSumber.Name = "cmbSumber"
-            cmbSumber.Size = New Size(120, 28)
+            cmbSumber.Size = New Size(105, 28)
             cmbSumber.TabIndex = 9
             ' 
             ' lblStatusPesanan
             ' 
             lblStatusPesanan.Font = New Font("Segoe UI", 9.0F)
             lblStatusPesanan.ForeColor = Color.FromArgb(CByte(45), CByte(55), CByte(65))
-            lblStatusPesanan.Location = New Point(740, 25)
+            lblStatusPesanan.Location = New Point(705, 25)
             lblStatusPesanan.Name = "lblStatusPesanan"
-            lblStatusPesanan.Size = New Size(120, 22)
+            lblStatusPesanan.Size = New Size(105, 22)
             lblStatusPesanan.TabIndex = 10
             lblStatusPesanan.Text = "Status Pesanan"
             ' 
@@ -222,20 +236,20 @@ Namespace TokoRotiVB
             cmbStatusPesanan.DropDownStyle = ComboBoxStyle.DropDownList
             cmbStatusPesanan.Font = New Font("Segoe UI", 9.0F)
             cmbStatusPesanan.Items.AddRange(New Object() {"BARU", "DIPROSES", "SELESAI"})
-            cmbStatusPesanan.Location = New Point(740, 50)
+            cmbStatusPesanan.Location = New Point(705, 50)
             cmbStatusPesanan.Name = "cmbStatusPesanan"
-            cmbStatusPesanan.Size = New Size(120, 28)
+            cmbStatusPesanan.Size = New Size(105, 28)
             cmbStatusPesanan.TabIndex = 11
             ' 
             ' lblStatusBayar
             ' 
             lblStatusBayar.Font = New Font("Segoe UI", 9.0F)
             lblStatusBayar.ForeColor = Color.FromArgb(CByte(45), CByte(55), CByte(65))
-            lblStatusBayar.Location = New Point(880, 25)
+            lblStatusBayar.Location = New Point(820, 25)
             lblStatusBayar.Name = "lblStatusBayar"
-            lblStatusBayar.Size = New Size(130, 22)
+            lblStatusBayar.Size = New Size(105, 22)
             lblStatusBayar.TabIndex = 12
-            lblStatusBayar.Text = "Status Pembayaran"
+            lblStatusBayar.Text = "Status Bayar"
             ' 
             ' cmbStatusBayar
             ' 
@@ -243,15 +257,37 @@ Namespace TokoRotiVB
             cmbStatusBayar.Enabled = False
             cmbStatusBayar.Font = New Font("Segoe UI", 9.0F)
             cmbStatusBayar.Items.AddRange(New Object() {"BELUM", "DP", "LUNAS"})
-            cmbStatusBayar.Location = New Point(880, 50)
+            cmbStatusBayar.Location = New Point(820, 50)
             cmbStatusBayar.Name = "cmbStatusBayar"
-            cmbStatusBayar.Size = New Size(130, 28)
+            cmbStatusBayar.Size = New Size(105, 28)
             cmbStatusBayar.TabIndex = 13
+            ' 
+            ' lblAlamatKirim
+            ' 
+            lblAlamatKirim.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
+            lblAlamatKirim.Font = New Font("Segoe UI", 9.0F)
+            lblAlamatKirim.ForeColor = Color.FromArgb(CByte(45), CByte(55), CByte(65))
+            lblAlamatKirim.Location = New Point(935, 25)
+            lblAlamatKirim.Name = "lblAlamatKirim"
+            lblAlamatKirim.Size = New Size(370, 22)
+            lblAlamatKirim.TabIndex = 14
+            lblAlamatKirim.Text = "Alamat Pengiriman"
+            ' 
+            ' txtAlamatKirim
+            ' 
+            txtAlamatKirim.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
+            txtAlamatKirim.Font = New Font("Segoe UI", 9.0F)
+            txtAlamatKirim.Location = New Point(935, 50)
+            txtAlamatKirim.MaxLength = 255
+            txtAlamatKirim.Name = "txtAlamatKirim"
+            txtAlamatKirim.Size = New Size(370, 27)
+            txtAlamatKirim.TabIndex = 15
             ' 
             ' grpPilihProduk
             ' 
-            grpPilihProduk.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left
+            grpPilihProduk.Anchor = AnchorStyles.Top Or AnchorStyles.Left
             grpPilihProduk.Controls.Add(lblProduk)
+            grpPilihProduk.Controls.Add(chkModeBundle)
             grpPilihProduk.Controls.Add(cmbProduk)
             grpPilihProduk.Controls.Add(lblQty)
             grpPilihProduk.Controls.Add(numQty)
@@ -259,12 +295,14 @@ Namespace TokoRotiVB
             grpPilihProduk.Controls.Add(txtHarga)
             grpPilihProduk.Controls.Add(lblSubtotal)
             grpPilihProduk.Controls.Add(txtSubtotal)
+            grpPilihProduk.Controls.Add(lblCatatanItem)
+            grpPilihProduk.Controls.Add(txtCatatanItem)
             grpPilihProduk.Controls.Add(btnTambahItem)
             grpPilihProduk.Font = New Font("Segoe UI", 10.0F, FontStyle.Bold)
             grpPilihProduk.ForeColor = Color.FromArgb(CByte(43), CByte(94), CByte(142))
             grpPilihProduk.Location = New Point(20, 175)
             grpPilihProduk.Name = "grpPilihProduk"
-            grpPilihProduk.Size = New Size(360, 200)
+            grpPilihProduk.Size = New Size(360, 275)
             grpPilihProduk.TabIndex = 2
             grpPilihProduk.TabStop = False
             grpPilihProduk.Text = "Pilih Produk"
@@ -275,9 +313,22 @@ Namespace TokoRotiVB
             lblProduk.ForeColor = Color.FromArgb(CByte(45), CByte(55), CByte(65))
             lblProduk.Location = New Point(15, 25)
             lblProduk.Name = "lblProduk"
-            lblProduk.Size = New Size(330, 22)
+            lblProduk.Size = New Size(165, 22)
             lblProduk.TabIndex = 0
             lblProduk.Text = "Nama Produk"
+            ' 
+            ' chkModeBundle
+            ' 
+            chkModeBundle.AutoSize = True
+            chkModeBundle.Cursor = Cursors.Hand
+            chkModeBundle.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+            chkModeBundle.ForeColor = Color.FromArgb(CByte(31), CByte(47), CByte(70))
+            chkModeBundle.Location = New Point(195, 24)
+            chkModeBundle.Name = "chkModeBundle"
+            chkModeBundle.Size = New Size(145, 24)
+            chkModeBundle.TabIndex = 11
+            chkModeBundle.Text = "Pilih Paket Bundle"
+            chkModeBundle.UseVisualStyleBackColor = True
             ' 
             ' cmbProduk
             ' 
@@ -303,11 +354,12 @@ Namespace TokoRotiVB
             ' 
             numQty.Font = New Font("Segoe UI", 9.0F)
             numQty.Location = New Point(15, 115)
-            numQty.Maximum = New Decimal(New Integer() {1000000, 0, 0, 65536})
+            numQty.Maximum = New Decimal(New Integer() {100000, 0, 0, 0})
             numQty.Minimum = New Decimal(New Integer() {1, 0, 0, 0})
             numQty.Name = "numQty"
             numQty.Size = New Size(75, 27)
             numQty.TabIndex = 3
+            numQty.TextAlign = HorizontalAlignment.Right
             numQty.ThousandsSeparator = True
             numQty.Value = New Decimal(New Integer() {1, 0, 0, 0})
             ' 
@@ -331,6 +383,7 @@ Namespace TokoRotiVB
             txtHarga.ReadOnly = True
             txtHarga.Size = New Size(110, 27)
             txtHarga.TabIndex = 5
+            txtHarga.TextAlign = HorizontalAlignment.Right
             ' 
             ' lblSubtotal
             ' 
@@ -352,6 +405,26 @@ Namespace TokoRotiVB
             txtSubtotal.ReadOnly = True
             txtSubtotal.Size = New Size(115, 27)
             txtSubtotal.TabIndex = 7
+            txtSubtotal.TextAlign = HorizontalAlignment.Right
+            ' 
+            ' lblCatatanItem
+            ' 
+            lblCatatanItem.Font = New Font("Segoe UI", 9.0F)
+            lblCatatanItem.ForeColor = Color.FromArgb(CByte(45), CByte(55), CByte(65))
+            lblCatatanItem.Location = New Point(15, 152)
+            lblCatatanItem.Name = "lblCatatanItem"
+            lblCatatanItem.Size = New Size(330, 22)
+            lblCatatanItem.TabIndex = 8
+            lblCatatanItem.Text = "Catatan Item (Opsional)"
+            ' 
+            ' txtCatatanItem
+            ' 
+            txtCatatanItem.Font = New Font("Segoe UI", 9.0F)
+            txtCatatanItem.Location = New Point(15, 176)
+            txtCatatanItem.MaxLength = 255
+            txtCatatanItem.Name = "txtCatatanItem"
+            txtCatatanItem.Size = New Size(330, 27)
+            txtCatatanItem.TabIndex = 9
             ' 
             ' btnTambahItem
             ' 
@@ -360,12 +433,27 @@ Namespace TokoRotiVB
             btnTambahItem.FlatStyle = FlatStyle.Flat
             btnTambahItem.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
             btnTambahItem.ForeColor = Color.White
-            btnTambahItem.Location = New Point(15, 155)
+            btnTambahItem.Location = New Point(15, 220)
             btnTambahItem.Name = "btnTambahItem"
-            btnTambahItem.Size = New Size(330, 35)
-            btnTambahItem.TabIndex = 8
+            btnTambahItem.Size = New Size(330, 38)
+            btnTambahItem.TabIndex = 10
             btnTambahItem.Text = "+ Tambah Item ke Keranjang"
             btnTambahItem.UseVisualStyleBackColor = False
+            ' 
+            ' btnHapusItem
+            ' 
+            btnHapusItem.Anchor = AnchorStyles.Top Or AnchorStyles.Left
+            btnHapusItem.BackColor = Color.FromArgb(CByte(224), CByte(235), CByte(246))
+            btnHapusItem.Cursor = Cursors.Hand
+            btnHapusItem.FlatStyle = FlatStyle.Flat
+            btnHapusItem.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+            btnHapusItem.ForeColor = Color.FromArgb(CByte(31), CByte(47), CByte(70))
+            btnHapusItem.Location = New Point(20, 464)
+            btnHapusItem.Name = "btnHapusItem"
+            btnHapusItem.Size = New Size(360, 38)
+            btnHapusItem.TabIndex = 3
+            btnHapusItem.Text = "Hapus Item Terpilih dari Keranjang"
+            btnHapusItem.UseVisualStyleBackColor = False
             ' 
             ' dgvDetailPesanan
             ' 
@@ -384,7 +472,7 @@ Namespace TokoRotiVB
             DataGridViewCellStyle1.WrapMode = DataGridViewTriState.True
             dgvDetailPesanan.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle1
             dgvDetailPesanan.ColumnHeadersHeight = 29
-            dgvDetailPesanan.Columns.AddRange(New DataGridViewColumn() {dgvDetailPesanan_id_produkColumn, dgvDetailPesanan_nama_produkColumn, dgvDetailPesanan_qtyColumn, dgvDetailPesanan_harga_satuanColumn, dgvDetailPesanan_subtotalColumn})
+            dgvDetailPesanan.Columns.AddRange(New DataGridViewColumn() {dgvDetailPesanan_id_produkColumn, dgvDetailPesanan_nama_produkColumn, dgvDetailPesanan_qtyColumn, dgvDetailPesanan_harga_satuanColumn, dgvDetailPesanan_subtotalColumn, dgvDetailPesanan_catatanColumn})
             DataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft
             DataGridViewCellStyle2.BackColor = SystemColors.Window
             DataGridViewCellStyle2.Font = New Font("Segoe UI", 9.0F)
@@ -402,7 +490,7 @@ Namespace TokoRotiVB
             dgvDetailPesanan.RowHeadersWidth = 51
             dgvDetailPesanan.SelectionMode = DataGridViewSelectionMode.FullRowSelect
             dgvDetailPesanan.Size = New Size(940, 380)
-            dgvDetailPesanan.TabIndex = 3
+            dgvDetailPesanan.TabIndex = 4
             ' 
             ' dgvDetailPesanan_id_produkColumn
             ' 
@@ -432,7 +520,7 @@ Namespace TokoRotiVB
             ' dgvDetailPesanan_harga_satuanColumn
             ' 
             dgvDetailPesanan_harga_satuanColumn.DataPropertyName = "harga_satuan"
-            dgvDetailPesanan_harga_satuanColumn.HeaderText = "Harga Satuan"
+            dgvDetailPesanan_harga_satuanColumn.HeaderText = "Harga Satuan (Rp)"
             dgvDetailPesanan_harga_satuanColumn.MinimumWidth = 6
             dgvDetailPesanan_harga_satuanColumn.Name = "dgvDetailPesanan_harga_satuanColumn"
             dgvDetailPesanan_harga_satuanColumn.ReadOnly = True
@@ -440,10 +528,18 @@ Namespace TokoRotiVB
             ' dgvDetailPesanan_subtotalColumn
             ' 
             dgvDetailPesanan_subtotalColumn.DataPropertyName = "subtotal"
-            dgvDetailPesanan_subtotalColumn.HeaderText = "Subtotal"
+            dgvDetailPesanan_subtotalColumn.HeaderText = "Subtotal (Rp)"
             dgvDetailPesanan_subtotalColumn.MinimumWidth = 6
             dgvDetailPesanan_subtotalColumn.Name = "dgvDetailPesanan_subtotalColumn"
             dgvDetailPesanan_subtotalColumn.ReadOnly = True
+            ' 
+            ' dgvDetailPesanan_catatanColumn
+            ' 
+            dgvDetailPesanan_catatanColumn.DataPropertyName = "catatan"
+            dgvDetailPesanan_catatanColumn.HeaderText = "Catatan Item"
+            dgvDetailPesanan_catatanColumn.MinimumWidth = 6
+            dgvDetailPesanan_catatanColumn.Name = "dgvDetailPesanan_catatanColumn"
+            dgvDetailPesanan_catatanColumn.ReadOnly = True
             ' 
             ' grpPembayaran
             ' 
@@ -452,11 +548,12 @@ Namespace TokoRotiVB
             grpPembayaran.Controls.Add(txtTotal)
             grpPembayaran.Controls.Add(lblDP)
             grpPembayaran.Controls.Add(numDP)
+            grpPembayaran.Controls.Add(lblMetodeDP)
+            grpPembayaran.Controls.Add(cmbMetodeDP)
             grpPembayaran.Controls.Add(lblSisa)
             grpPembayaran.Controls.Add(txtSisa)
             grpPembayaran.Controls.Add(lblCatatan)
             grpPembayaran.Controls.Add(txtCatatan)
-            grpPembayaran.Controls.Add(btnHapusItem)
             grpPembayaran.Controls.Add(btnBersihkan)
             grpPembayaran.Controls.Add(btnSimpan)
             grpPembayaran.Font = New Font("Segoe UI", 10.0F, FontStyle.Bold)
@@ -464,9 +561,9 @@ Namespace TokoRotiVB
             grpPembayaran.Location = New Point(20, 570)
             grpPembayaran.Name = "grpPembayaran"
             grpPembayaran.Size = New Size(1320, 180)
-            grpPembayaran.TabIndex = 4
+            grpPembayaran.TabIndex = 5
             grpPembayaran.TabStop = False
-            grpPembayaran.Text = "Pembayaran & Penyelesaian"
+            grpPembayaran.Text = "Pembayaran && Penyelesaian"
             ' 
             ' lblTotal
             ' 
@@ -488,6 +585,7 @@ Namespace TokoRotiVB
             txtTotal.Size = New Size(150, 27)
             txtTotal.TabIndex = 1
             txtTotal.Text = "0"
+            txtTotal.TextAlign = HorizontalAlignment.Right
             ' 
             ' lblDP
             ' 
@@ -503,20 +601,41 @@ Namespace TokoRotiVB
             ' 
             numDP.Font = New Font("Segoe UI", 9.0F)
             numDP.Location = New Point(180, 50)
-            numDP.Maximum = New Decimal(New Integer() {999999999, 0, 0, 0})
             numDP.Name = "numDP"
             numDP.Size = New Size(150, 27)
             numDP.TabIndex = 3
-            numDP.ThousandsSeparator = True
+            numDP.Text = "0"
+            numDP.TextAlign = HorizontalAlignment.Right
+            ' 
+            ' lblMetodeDP
+            ' 
+            lblMetodeDP.Font = New Font("Segoe UI", 9.0F)
+            lblMetodeDP.ForeColor = Color.FromArgb(CByte(45), CByte(55), CByte(65))
+            lblMetodeDP.Location = New Point(345, 25)
+            lblMetodeDP.Name = "lblMetodeDP"
+            lblMetodeDP.Size = New Size(140, 22)
+            lblMetodeDP.TabIndex = 4
+            lblMetodeDP.Text = "Metode Bayar DP"
+            ' 
+            ' cmbMetodeDP
+            ' 
+            cmbMetodeDP.DropDownStyle = ComboBoxStyle.DropDownList
+            cmbMetodeDP.Enabled = False
+            cmbMetodeDP.Font = New Font("Segoe UI", 9.0F)
+            cmbMetodeDP.Items.AddRange(New Object() {"transfer", "cash", "QRIS"})
+            cmbMetodeDP.Location = New Point(345, 50)
+            cmbMetodeDP.Name = "cmbMetodeDP"
+            cmbMetodeDP.Size = New Size(140, 28)
+            cmbMetodeDP.TabIndex = 5
             ' 
             ' lblSisa
             ' 
             lblSisa.Font = New Font("Segoe UI", 9.0F)
             lblSisa.ForeColor = Color.FromArgb(CByte(45), CByte(55), CByte(65))
-            lblSisa.Location = New Point(345, 25)
+            lblSisa.Location = New Point(500, 25)
             lblSisa.Name = "lblSisa"
             lblSisa.Size = New Size(150, 22)
-            lblSisa.TabIndex = 4
+            lblSisa.TabIndex = 6
             lblSisa.Text = "Sisa Tagihan (Rp)"
             ' 
             ' txtSisa
@@ -524,12 +643,13 @@ Namespace TokoRotiVB
             txtSisa.BackColor = Color.FromArgb(CByte(245), CByte(247), CByte(250))
             txtSisa.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
             txtSisa.ForeColor = Color.Red
-            txtSisa.Location = New Point(345, 50)
+            txtSisa.Location = New Point(500, 50)
             txtSisa.Name = "txtSisa"
             txtSisa.ReadOnly = True
             txtSisa.Size = New Size(150, 27)
-            txtSisa.TabIndex = 5
+            txtSisa.TabIndex = 7
             txtSisa.Text = "0"
+            txtSisa.TextAlign = HorizontalAlignment.Right
             ' 
             ' lblCatatan
             ' 
@@ -537,8 +657,8 @@ Namespace TokoRotiVB
             lblCatatan.ForeColor = Color.FromArgb(CByte(45), CByte(55), CByte(65))
             lblCatatan.Location = New Point(15, 85)
             lblCatatan.Name = "lblCatatan"
-            lblCatatan.Size = New Size(480, 22)
-            lblCatatan.TabIndex = 6
+            lblCatatan.Size = New Size(635, 22)
+            lblCatatan.TabIndex = 8
             lblCatatan.Text = "Catatan Pesanan"
             ' 
             ' txtCatatan
@@ -548,22 +668,8 @@ Namespace TokoRotiVB
             txtCatatan.Multiline = True
             txtCatatan.Name = "txtCatatan"
             txtCatatan.ScrollBars = ScrollBars.Vertical
-            txtCatatan.Size = New Size(480, 55)
-            txtCatatan.TabIndex = 7
-            ' 
-            ' btnHapusItem
-            ' 
-            btnHapusItem.BackColor = Color.FromArgb(CByte(224), CByte(235), CByte(246))
-            btnHapusItem.Cursor = Cursors.Hand
-            btnHapusItem.FlatStyle = FlatStyle.Flat
-            btnHapusItem.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
-            btnHapusItem.ForeColor = Color.FromArgb(CByte(31), CByte(47), CByte(70))
-            btnHapusItem.Location = New Point(515, 105)
-            btnHapusItem.Name = "btnHapusItem"
-            btnHapusItem.Size = New Size(125, 40)
-            btnHapusItem.TabIndex = 8
-            btnHapusItem.Text = "Hapus Item"
-            btnHapusItem.UseVisualStyleBackColor = False
+            txtCatatan.Size = New Size(635, 55)
+            txtCatatan.TabIndex = 9
             ' 
             ' btnBersihkan
             ' 
@@ -573,10 +679,10 @@ Namespace TokoRotiVB
             btnBersihkan.FlatStyle = FlatStyle.Flat
             btnBersihkan.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
             btnBersihkan.ForeColor = Color.FromArgb(CByte(31), CByte(47), CByte(70))
-            btnBersihkan.Location = New Point(1020, 105)
+            btnBersihkan.Location = New Point(1015, 115)
             btnBersihkan.Name = "btnBersihkan"
-            btnBersihkan.Size = New Size(140, 40)
-            btnBersihkan.TabIndex = 9
+            btnBersihkan.Size = New Size(140, 42)
+            btnBersihkan.TabIndex = 10
             btnBersihkan.Text = "Bersihkan"
             btnBersihkan.UseVisualStyleBackColor = False
             ' 
@@ -588,10 +694,10 @@ Namespace TokoRotiVB
             btnSimpan.FlatStyle = FlatStyle.Flat
             btnSimpan.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
             btnSimpan.ForeColor = Color.White
-            btnSimpan.Location = New Point(1170, 105)
+            btnSimpan.Location = New Point(1165, 115)
             btnSimpan.Name = "btnSimpan"
-            btnSimpan.Size = New Size(135, 40)
-            btnSimpan.TabIndex = 10
+            btnSimpan.Size = New Size(140, 42)
+            btnSimpan.TabIndex = 11
             btnSimpan.Text = "Simpan Pesanan"
             btnSimpan.UseVisualStyleBackColor = False
             ' 
@@ -603,6 +709,7 @@ Namespace TokoRotiVB
             ClientSize = New Size(1360, 770)
             Controls.Add(grpPembayaran)
             Controls.Add(dgvDetailPesanan)
+            Controls.Add(btnHapusItem)
             Controls.Add(grpPilihProduk)
             Controls.Add(grpInfoPesanan)
             Controls.Add(lblJudulPesanan)
@@ -612,13 +719,13 @@ Namespace TokoRotiVB
             StartPosition = FormStartPosition.CenterScreen
             Text = "Pemesanan - Sistem Kasir Toko Roti"
             grpInfoPesanan.ResumeLayout(False)
+            grpInfoPesanan.PerformLayout()
             grpPilihProduk.ResumeLayout(False)
             grpPilihProduk.PerformLayout()
             CType(numQty, ISupportInitialize).EndInit()
             CType(dgvDetailPesanan, ISupportInitialize).EndInit()
             grpPembayaran.ResumeLayout(False)
             grpPembayaran.PerformLayout()
-            CType(numDP, ISupportInitialize).EndInit()
             ResumeLayout(False)
         End Sub
 
@@ -638,8 +745,11 @@ Namespace TokoRotiVB
         Friend WithEvents cmbStatusPesanan As System.Windows.Forms.ComboBox
         Friend WithEvents lblStatusBayar As System.Windows.Forms.Label
         Friend WithEvents cmbStatusBayar As System.Windows.Forms.ComboBox
+        Friend WithEvents lblAlamatKirim As System.Windows.Forms.Label
+        Friend WithEvents txtAlamatKirim As System.Windows.Forms.TextBox
         Friend WithEvents grpPilihProduk As System.Windows.Forms.GroupBox
         Friend WithEvents lblProduk As System.Windows.Forms.Label
+        Friend WithEvents chkModeBundle As System.Windows.Forms.CheckBox
         Friend WithEvents cmbProduk As System.Windows.Forms.ComboBox
         Friend WithEvents lblQty As System.Windows.Forms.Label
         Friend WithEvents numQty As System.Windows.Forms.NumericUpDown
@@ -647,23 +757,28 @@ Namespace TokoRotiVB
         Friend WithEvents txtHarga As System.Windows.Forms.TextBox
         Friend WithEvents lblSubtotal As System.Windows.Forms.Label
         Friend WithEvents txtSubtotal As System.Windows.Forms.TextBox
+        Friend WithEvents lblCatatanItem As System.Windows.Forms.Label
+        Friend WithEvents txtCatatanItem As System.Windows.Forms.TextBox
         Friend WithEvents btnTambahItem As System.Windows.Forms.Button
+        Friend WithEvents btnHapusItem As System.Windows.Forms.Button
         Friend WithEvents dgvDetailPesanan As System.Windows.Forms.DataGridView
         Friend WithEvents dgvDetailPesanan_id_produkColumn As System.Windows.Forms.DataGridViewTextBoxColumn
         Friend WithEvents dgvDetailPesanan_nama_produkColumn As System.Windows.Forms.DataGridViewTextBoxColumn
         Friend WithEvents dgvDetailPesanan_qtyColumn As System.Windows.Forms.DataGridViewTextBoxColumn
         Friend WithEvents dgvDetailPesanan_harga_satuanColumn As System.Windows.Forms.DataGridViewTextBoxColumn
         Friend WithEvents dgvDetailPesanan_subtotalColumn As System.Windows.Forms.DataGridViewTextBoxColumn
+        Friend WithEvents dgvDetailPesanan_catatanColumn As System.Windows.Forms.DataGridViewTextBoxColumn
         Friend WithEvents grpPembayaran As System.Windows.Forms.GroupBox
         Friend WithEvents lblTotal As System.Windows.Forms.Label
         Friend WithEvents txtTotal As System.Windows.Forms.TextBox
         Friend WithEvents lblDP As System.Windows.Forms.Label
-        Friend WithEvents numDP As System.Windows.Forms.NumericUpDown
+        Friend WithEvents numDP As System.Windows.Forms.TextBox
+        Friend WithEvents lblMetodeDP As System.Windows.Forms.Label
+        Friend WithEvents cmbMetodeDP As System.Windows.Forms.ComboBox
         Friend WithEvents lblSisa As System.Windows.Forms.Label
         Friend WithEvents txtSisa As System.Windows.Forms.TextBox
         Friend WithEvents lblCatatan As System.Windows.Forms.Label
         Friend WithEvents txtCatatan As System.Windows.Forms.TextBox
-        Friend WithEvents btnHapusItem As System.Windows.Forms.Button
         Friend WithEvents btnBersihkan As System.Windows.Forms.Button
         Friend WithEvents btnSimpan As System.Windows.Forms.Button
     End Class

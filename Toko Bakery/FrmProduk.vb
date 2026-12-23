@@ -1,4 +1,5 @@
 Imports System
+Imports System.Data
 Imports System.Globalization
 Imports System.Text
 Imports System.Windows.Forms
@@ -6,22 +7,29 @@ Imports MySql.Data.MySqlClient
 
 Namespace TokoRotiVB
     Partial Public Class FrmProduk
-        ' Explicit display culture so the separators shown in the UI
-        ' match the ones we know how to parse back. (Indonesian: '.' thousands, ',' decimal)
-        Private Shared ReadOnly IdCulture As CultureInfo = CultureInfo.GetCultureInfo("id-ID")
+        Private Const MaxHarga As Decimal = 9999999999D ' Batas aman untuk DECIMAL(12,2)
 
-        ' Pengganti txtIdProduk: menyimpan id produk yang sedang dipilih.
-        ' Nothing = belum ada baris yang dipilih.
         Private _selectedId As Integer? = Nothing
+        Private _dataProduk As DataTable = Nothing
 
         Public Sub New()
             InitializeComponent()
             UiHelpers.ConfigureGrid(dgvProduk)
+            cmbFilterKategori.SelectedIndex = 0
+            lblInfoRole.Visible = Not AppSession.IsOwner
+
             AddHandler btnTambah.Click, Sub(sender, e) Tambah()
             AddHandler btnUbah.Click, Sub(sender, e) Ubah()
             AddHandler btnHapus.Click, Sub(sender, e) Hapus()
             AddHandler btnBersihkan.Click, Sub(sender, e) Bersihkan()
+            AddHandler btnBundle.Click, Sub(sender, e)
+                                            Using frm As New FrmBundle()
+                                                frm.ShowDialog(Me)
+                                            End Using
+                                        End Sub
             AddHandler dgvProduk.CellClick, Sub(sender, e) PilihBaris()
+            AddHandler txtCari.TextChanged, Sub(sender, e) TerapkanFilter()
+            AddHandler cmbFilterKategori.SelectedIndexChanged, Sub(sender, e) TerapkanFilter()
             AddHandler Me.Load, Sub(sender, e) MuatData()
 
             AddHandler numHpp.KeyPress, AddressOf NumberOnly_KeyPress
@@ -51,10 +59,6 @@ Namespace TokoRotiVB
             End If
         End Sub
 
-        ' Strips every non-digit char. Safe for integer-only money values:
-        '   "90.000"  -> "90000"
-        '   "90,000"  -> "90000"
-        '   "8.000.00" -> "800000"  (garbage in -> garbage out, but never a silent 8)
         Private Shared Function ExtractDigits(text As String) As String
             If String.IsNullOrEmpty(text) Then Return String.Empty
             Dim sb As New StringBuilder(text.Length)
@@ -86,55 +90,126 @@ Namespace TokoRotiVB
 
             Dim val As Decimal
             If Decimal.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, val) Then
-                txt.Text = val.ToString("N0", IdCulture)     ' "90000" -> "90.000"
+                If val > MaxHarga Then val = MaxHarga
+                txt.Text = UiHelpers.FormatRupiah(val)
             End If
+        End Sub
+
+        Private Sub AturKolomGrid()
+            Dim judul As New Dictionary(Of String, String) From {
+                {"nama_produk", "Nama Produk"},
+                {"kategori", "Kategori"},
+                {"harga_jual", "Harga Jual (Rp)"},
+                {"hpp", "HPP (Rp)"},
+                {"masa_simpan_jam", "Masa Simpan (jam)"}
+            }
+            For Each col As DataGridViewColumn In dgvProduk.Columns
+                Dim teks As String = Nothing
+                If judul.TryGetValue(col.DataPropertyName, teks) Then col.HeaderText = teks
+                If String.Equals(col.DataPropertyName, "harga_jual", StringComparison.OrdinalIgnoreCase) OrElse
+                   String.Equals(col.DataPropertyName, "hpp", StringComparison.OrdinalIgnoreCase) Then
+                    UiHelpers.FormatMoneyColumn(col)
+                ElseIf String.Equals(col.DataPropertyName, "masa_simpan_jam", StringComparison.OrdinalIgnoreCase) Then
+                    col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight
+                End If
+            Next
         End Sub
 
         Private Sub MuatData()
             Try
-                dgvProduk.DataSource = Database.Query("SELECT id_produk, nama_produk, kategori, harga_jual, hpp, masa_simpan_jam FROM produk ORDER BY id_produk DESC")
-
-                ' Force money columns to N0 (no decimals) under id-ID separators,
-                ' so they can't render as "8.000.00" via a stray N2 or a mixed culture.
-                Dim judul As New Dictionary(Of String, String) From {
-                    {"nama_produk", "Nama Produk"}, {"kategori", "Kategori"}, {"harga_jual", "Harga Jual (Rp)"},
-                    {"hpp", "HPP (Rp)"}, {"masa_simpan_jam", "Masa Simpan (jam)"}
-                }
-                For Each col As DataGridViewColumn In dgvProduk.Columns
-                    Dim teks As String = Nothing
-                    If judul.TryGetValue(col.DataPropertyName, teks) Then col.HeaderText = teks
-                    If String.Equals(col.DataPropertyName, "harga_jual", StringComparison.OrdinalIgnoreCase) OrElse
-                       String.Equals(col.DataPropertyName, "hpp", StringComparison.OrdinalIgnoreCase) Then
-                        col.DefaultCellStyle.FormatProvider = IdCulture
-                        col.DefaultCellStyle.Format = "N0"
-                        col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight
-                    End If
-                Next
-                dgvProduk.ClearSelection()
+                _dataProduk = Database.Query("SELECT id_produk, nama_produk, kategori, harga_jual, hpp, masa_simpan_jam FROM produk ORDER BY id_produk DESC")
+                TerapkanFilter()
             Catch ex As Exception
                 UiHelpers.ShowError(ex, "Gagal memuat data produk")
             End Try
         End Sub
 
-        Private Function ValidasiInput() As Boolean
-            If String.IsNullOrWhiteSpace(txtNamaProduk.Text) Then
-                MessageBox.Show("Nama produk wajib diisi.")
+        Private Sub TerapkanFilter()
+            If _dataProduk Is Nothing Then Return
+            Dim dv As New DataView(_dataProduk)
+            Dim kondisi As New List(Of String)()
+
+            Dim kata As String = UiHelpers.EscapeRowFilterLike(txtCari.Text.Trim())
+            If kata.Length > 0 Then
+                kondisi.Add(String.Format("Convert(nama_produk, 'System.String') LIKE '%{0}%'", kata))
+            End If
+
+            Dim kat As String = Convert.ToString(cmbFilterKategori.SelectedItem)
+            If Not String.IsNullOrEmpty(kat) AndAlso kat <> "Semua Kategori" Then
+                kondisi.Add(String.Format("kategori = '{0}'", kat.Replace("'", "''")))
+            End If
+
+            dv.RowFilter = String.Join(" AND ", kondisi)
+            dgvProduk.DataSource = dv
+            AturKolomGrid()
+            dgvProduk.ClearSelection()
+        End Sub
+
+        Private Function ValidasiInput(isUpdate As Boolean) As Boolean
+            Dim nama As String = txtNamaProduk.Text.Trim()
+            If String.IsNullOrWhiteSpace(nama) Then
+                MessageBox.Show("Nama produk wajib diisi.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 txtNamaProduk.Focus()
                 Return False
             End If
             If cmbKategori.SelectedIndex < 0 Then
-                MessageBox.Show("Pilih kategori: Kue, Roti, Jajan Basah, atau Jajan Kering.")
+                MessageBox.Show("Pilih kategori: Kue, Roti, Jajan Basah, atau Jajan Kering.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 cmbKategori.Focus()
                 Return False
             End If
+
+            Dim hargaJual As Decimal = GetMoneyValue(numHargaJual)
+            Dim hpp As Decimal = GetMoneyValue(numHpp)
+
+            If hargaJual <= 0D Then
+                MessageBox.Show("Harga jual harus lebih besar dari Rp 0.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                numHargaJual.Focus()
+                Return False
+            End If
+            If hargaJual > MaxHarga OrElse hpp > MaxHarga Then
+                MessageBox.Show("Nominal harga jual atau HPP melebihi batas maksimum (Rp 9.999.999.999).", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return False
+            End If
+
+            ' Cek duplikat nama produk
+            Try
+                Dim duplikatCount As Integer
+                If isUpdate AndAlso _selectedId.HasValue Then
+                    duplikatCount = Convert.ToInt32(Database.Scalar(
+                        "SELECT COUNT(*) FROM produk WHERE LOWER(nama_produk) = LOWER(@nama) AND id_produk <> @id",
+                        New MySqlParameter("@nama", nama),
+                        New MySqlParameter("@id", _selectedId.Value)))
+                Else
+                    duplikatCount = Convert.ToInt32(Database.Scalar(
+                        "SELECT COUNT(*) FROM produk WHERE LOWER(nama_produk) = LOWER(@nama)",
+                        New MySqlParameter("@nama", nama)))
+                End If
+                If duplikatCount > 0 Then
+                    MessageBox.Show("Produk dengan nama '" & nama & "' sudah terdaftar.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    txtNamaProduk.Focus()
+                    Return False
+                End If
+            Catch ex As Exception
+                UiHelpers.ShowError(ex, "Gagal memeriksa duplikat produk")
+                Return False
+            End Try
+
+            If hpp > hargaJual Then
+                Dim konfirmasi = MessageBox.Show(
+                    "HPP (Rp " & UiHelpers.FormatRupiah(hpp) & ") lebih besar dari Harga Jual (Rp " & UiHelpers.FormatRupiah(hargaJual) & "). Tetap simpan?",
+                    "Peringatan Margin", MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
+                If konfirmasi <> DialogResult.Yes Then Return False
+            End If
+
             Return True
         End Function
 
         Private Sub Tambah()
-            If Not ValidasiInput() Then Return
+            If Not ValidasiInput(False) Then Return
 
             Dim hargaJual As Decimal = GetMoneyValue(numHargaJual)
             Dim hpp As Decimal = GetMoneyValue(numHpp)
+            Dim masaSimpan As Object = If(numMasaSimpan.Value > 0D, CType(Decimal.ToInt32(numMasaSimpan.Value), Object), DBNull.Value)
 
             Try
                 Database.Execute("INSERT INTO produk (nama_produk, kategori, harga_jual, hpp, masa_simpan_jam) VALUES (@nama, @kategori, @harga, @hpp, @masa)",
@@ -142,7 +217,7 @@ Namespace TokoRotiVB
                     New MySqlParameter("@kategori", cmbKategori.Text.Trim()),
                     New MySqlParameter("@harga", hargaJual),
                     New MySqlParameter("@hpp", hpp),
-                    New MySqlParameter("@masa", Decimal.ToInt32(numMasaSimpan.Value)))
+                    New MySqlParameter("@masa", masaSimpan))
                 MuatData()
                 Bersihkan()
                 MessageBox.Show("Data produk berhasil ditambahkan.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
@@ -154,13 +229,14 @@ Namespace TokoRotiVB
         Private Sub Ubah()
             If Not AppSession.IsOwner Then Return
             If Not HasSelection Then
-                MessageBox.Show("Pilih produk yang ingin diubah.")
+                MessageBox.Show("Pilih produk yang ingin diubah.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return
             End If
-            If Not ValidasiInput() Then Return
+            If Not ValidasiInput(True) Then Return
 
             Dim hargaJual As Decimal = GetMoneyValue(numHargaJual)
             Dim hpp As Decimal = GetMoneyValue(numHpp)
+            Dim masaSimpan As Object = If(numMasaSimpan.Value > 0D, CType(Decimal.ToInt32(numMasaSimpan.Value), Object), DBNull.Value)
 
             Try
                 Database.Execute("UPDATE produk SET nama_produk=@nama, kategori=@kategori, harga_jual=@harga, hpp=@hpp, masa_simpan_jam=@masa WHERE id_produk=@id",
@@ -168,10 +244,11 @@ Namespace TokoRotiVB
                     New MySqlParameter("@kategori", cmbKategori.Text.Trim()),
                     New MySqlParameter("@harga", hargaJual),
                     New MySqlParameter("@hpp", hpp),
-                    New MySqlParameter("@masa", Decimal.ToInt32(numMasaSimpan.Value)),
+                    New MySqlParameter("@masa", masaSimpan),
                     New MySqlParameter("@id", _selectedId.Value))
                 MuatData()
                 Bersihkan()
+                MessageBox.Show("Data produk berhasil diperbarui.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Catch ex As Exception
                 UiHelpers.ShowError(ex, "Gagal mengubah produk")
             End Try
@@ -180,14 +257,17 @@ Namespace TokoRotiVB
         Private Sub Hapus()
             If Not AppSession.IsOwner Then Return
             If Not HasSelection Then
-                MessageBox.Show("Pilih produk yang ingin dihapus.")
+                MessageBox.Show("Pilih produk yang ingin dihapus.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return
             End If
-            If MessageBox.Show("Hapus produk terpilih? Penghapusan dapat ditolak jika produk sudah digunakan dalam detail pesanan.", "Konfirmasi", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) <> DialogResult.Yes Then Return
+            If MessageBox.Show("Hapus produk terpilih?", "Konfirmasi", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) <> DialogResult.Yes Then Return
             Try
                 Database.Execute("DELETE FROM produk WHERE id_produk=@id", New MySqlParameter("@id", _selectedId.Value))
                 MuatData()
                 Bersihkan()
+                MessageBox.Show("Data produk berhasil dihapus.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Catch ex As MySqlException When ex.Number = 1451
+                MessageBox.Show("Produk tidak dapat dihapus karena sudah pernah digunakan dalam transaksi pesanan.", "Tidak Dapat Dihapus", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Catch ex As Exception
                 UiHelpers.ShowError(ex, "Gagal menghapus produk")
             End Try
@@ -204,7 +284,6 @@ Namespace TokoRotiVB
             txtNamaProduk.Text = Convert.ToString(row.Cells("nama_produk").Value)
             cmbKategori.SelectedItem = Convert.ToString(row.Cells("kategori").Value)
 
-            ' Read decimals straight from the cell — no string round-trip.
             Dim harga As Decimal = 0D, hpp As Decimal = 0D, masa As Decimal = 0D
             If row.Cells("harga_jual").Value IsNot Nothing AndAlso Not IsDBNull(row.Cells("harga_jual").Value) Then
                 harga = Convert.ToDecimal(row.Cells("harga_jual").Value)
@@ -216,9 +295,8 @@ Namespace TokoRotiVB
                 masa = Convert.ToDecimal(row.Cells("masa_simpan_jam").Value)
             End If
 
-            numHargaJual.Text = harga.ToString("N0", IdCulture)
-            numHpp.Text = hpp.ToString("N0", IdCulture)
-
+            numHargaJual.Text = UiHelpers.FormatRupiah(harga)
+            numHpp.Text = UiHelpers.FormatRupiah(hpp)
             numMasaSimpan.Value = Math.Max(numMasaSimpan.Minimum, Math.Min(numMasaSimpan.Maximum, masa))
 
             UpdateButtonState()
@@ -239,7 +317,8 @@ Namespace TokoRotiVB
             UpdateButtonState()
         End Sub
 
-        Private Sub FrmProduk_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        Private Sub txtNamaProduk_TextChanged(sender As Object, e As EventArgs) Handles txtNamaProduk.TextChanged
+
         End Sub
     End Class
 End Namespace
